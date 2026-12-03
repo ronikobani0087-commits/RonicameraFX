@@ -8,13 +8,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: unzip -q AIProCameraStudio-step1.zip
+      - name: Upgrade Android Gradle Plugin
+        run: sed -i 's/8\.7\.3/8.9.1/g' AIProCameraStudio/build.gradle.kts
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 8.10.2
+          gradle-version: 8.11.1
       - run: gradle :app:assembleDebug --console=plain
         working-directory: AIProCameraStudio
       - uses: actions/upload-artifact@v4
