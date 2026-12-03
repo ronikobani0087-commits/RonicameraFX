@@ -8,8 +8,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: unzip -q AIProCameraStudio-step1.zip
-      - name: Upgrade Android Gradle Plugin
-        run: sed -i 's/8\.7\.3/8.9.1/g' AIProCameraStudio/build.gradle.kts
+      - name: Patch versions
+        run: |
+          sed -i 's/8\.7\.3/8.9.1/g' AIProCameraStudio/build.gradle.kts
+          sed -i -E 's/compileSdk *= *35/compileSdk = 36/' AIProCameraStudio/app/build.gradle.kts AIProCameraStudio/core/camera/build.gradle.kts
+          echo "android.suppressUnsupportedCompileSdk=36" >> AIProCameraStudio/gradle.properties
+          grep -rn "compileSdk" AIProCameraStudio --include=build.gradle.kts
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -17,8 +21,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.11.1
-      - run: gradle :app:assembleDebug --console=plain
+      - run: gradle :app:assembleDebug --console=plain 2>&1 | grep -v "^\s*at " | tail -n 80; exit ${PIPESTATUS[0]}
         working-directory: AIProCameraStudio
+        shell: bash
       - uses: actions/upload-artifact@v4
         with:
           name: apk
